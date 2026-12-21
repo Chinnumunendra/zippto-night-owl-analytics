@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+.DS_Store
+# Dataset files - excluded until sharing permissions are verified
+*.csv
+
+# Generated analysis outputs
+m*_output.txt
