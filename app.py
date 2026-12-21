@@ -1,4 +1,4 @@
-
+import json
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -19,43 +19,34 @@ st.caption("Business performance | Night vs Day | Experiment analysis")
 # =====================================
 # LOAD DATA
 # =====================================
-
 @st.cache_data
 def load_data():
 
-    orders = pd.read_csv("cleaned_orders.csv")
     delivered = pd.read_csv("delivered_orders.csv")
     experiment = pd.read_csv("experiment_assignment.csv")
-
     stores = pd.read_csv("stores.csv")
     rider_cost = pd.read_csv("cost_rider_by_hour.csv", nrows=24)
-    orders["created_at"] = pd.to_datetime(
-        orders["created_at"], utc=True
-    ).dt.tz_convert("Asia/Kolkata")
 
     delivered["created_at"] = pd.to_datetime(
         delivered["created_at"], utc=True
     ).dt.tz_convert("Asia/Kolkata")
 
-    orders["hour"] = orders["created_at"].dt.hour
     delivered["hour"] = delivered["created_at"].dt.hour
-
-    orders["period"] = orders["hour"].apply(
-        lambda h: "Night" if h < 4 else "Day"
-    )
 
     delivered["period"] = delivered["hour"].apply(
         lambda h: "Night" if h < 4 else "Day"
     )
 
-    return orders, delivered, experiment, stores, rider_cost
+    return delivered, experiment, stores, rider_cost
 
 
 try:
-    orders, delivered, experiment, stores, rider_cost = load_data()
+    delivered, experiment, stores, rider_cost = load_data()
+
 except Exception as e:
     st.error(f"Unable to load data: {e}")
     st.stop()
+
 
 # =====================================
 # LAUNCH DATE FILTER
@@ -63,9 +54,6 @@ except Exception as e:
 
 launch_date = pd.Timestamp("2026-09-28", tz="Asia/Kolkata")
 
-orders = orders[
-    orders["created_at"] >= launch_date
-].copy()
 
 delivered = delivered[
     delivered["created_at"] >= launch_date
@@ -384,7 +372,169 @@ st.info(
     "but does not prove one."
 )
 
+# =====================================
+# CONTRIBUTION MARGIN ANALYSIS
+# =====================================
 
+st.divider()
+st.header("7. Contribution Margin Analysis")
+
+# Load cost assumptions
+with open("cost_sheet.json", "r") as file:
+    costs = json.load(file)
+
+gross_margin = costs["gross_margin_on_goods"]
+packaging_cost = costs["packaging_cost_per_order"]
+night_store_cost = costs["night_store_cost_per_store_per_night_inr"]
+
+# Use all delivered orders for selected cities.
+# Do not apply the Day/Night sidebar filter here:
+# we want to compare both periods together.
+
+financial_data = delivered[
+    delivered["city"].isin(selected_cities)
+].copy()
+
+# Add rider cost by hour
+financial_data = financial_data.merge(
+    rider_cost[["hour", "rider_cost_per_order"]],
+    on="hour",
+    how="left"
+)
+
+# Calculate revenue and variable costs
+financial_data["net_revenue"] = (
+    gross_margin * (
+        financial_data["gmv"] - financial_data["discount"]
+    )
+    + financial_data["delivery_fee"]
+)
+
+financial_data["rider_cost"] = (
+    financial_data["rider_cost_per_order"]
+)
+
+financial_data["packaging_cost"] = packaging_cost
+
+financial_data["variable_contribution"] = (
+    financial_data["net_revenue"]
+    - financial_data["rider_cost"]
+    - financial_data["packaging_cost"]
+)
+
+# Calculate fixed night-store costs.
+# Include every calendar night, even if a store had no orders.
+
+number_of_nights = (
+    delivered["created_at"].max().date()
+    - launch_date.date()
+).days + 1
+
+selected_night_stores = stores[
+    (stores["night_enabled"] == True)
+    & (stores["city"].isin(selected_cities))
+]
+
+fixed_cost_by_city = (
+    selected_night_stores.groupby("city")["store_id"]
+    .nunique()
+    .mul(number_of_nights * night_store_cost)
+    .to_dict()
+)
+
+# Summarise variable contribution by period
+margin_summary = (
+    financial_data.groupby("period")
+    .agg(
+        orders=("order_id", "nunique"),
+        revenue=("net_revenue", "sum"),
+        rider_cost=("rider_cost", "sum"),
+        packaging_cost=("packaging_cost", "sum"),
+        variable_contribution=("variable_contribution", "sum")
+    )
+    .reset_index()
+)
+
+# Add fixed night-store cost
+margin_summary["fixed_store_cost"] = (
+    margin_summary["period"].map(
+        lambda p: (
+            sum(fixed_cost_by_city.values())
+            if p == "Night" else 0
+        )
+    )
+)
+
+margin_summary["total_contribution"] = (
+    margin_summary["variable_contribution"]
+    - margin_summary["fixed_store_cost"]
+)
+
+margin_summary["contribution_per_order"] = (
+    margin_summary["total_contribution"]
+    / margin_summary["orders"].replace(0, 1)
+)
+
+st.subheader("Night vs Day Profitability")
+
+st.dataframe(
+    margin_summary.round(2),
+    use_container_width=True
+)
+
+# City-level night profitability
+city_margin = (
+    financial_data[
+        financial_data["period"] == "Night"
+    ]
+    .groupby("city")
+    .agg(
+        night_orders=("order_id", "nunique"),
+        variable_contribution=("variable_contribution", "sum")
+    )
+    .reset_index()
+)
+
+city_margin["fixed_store_cost"] = (
+    city_margin["city"].map(fixed_cost_by_city).fillna(0)
+)
+
+city_margin["total_contribution"] = (
+    city_margin["variable_contribution"]
+    - city_margin["fixed_store_cost"]
+)
+
+city_margin["contribution_per_order"] = (
+    city_margin["total_contribution"]
+    / city_margin["night_orders"].replace(0, 1)
+)
+
+st.subheader("Night Contribution by City")
+
+st.dataframe(
+    city_margin.round(2),
+    use_container_width=True
+)
+
+fig = px.bar(
+    city_margin,
+    x="city",
+    y="contribution_per_order",
+    color="contribution_per_order",
+    title="Night Contribution Margin per Order by City",
+    labels={
+        "city": "City",
+        "contribution_per_order": "Contribution per Order (₹)"
+    }
+)
+
+st.plotly_chart(fig, use_container_width=True)
+
+st.info(
+    "Night store costs are allocated to all night-enabled stores "
+    "for every calendar night since launch, including nights with "
+    "zero orders. Day orders do not incur this fixed night-store cost."
+)
 st.caption(
     "Source: Zippto project dataset. "
     "Night period is defined as 00:00–03:59 IST."
