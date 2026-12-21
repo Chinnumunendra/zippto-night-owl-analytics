@@ -56,9 +56,9 @@ An end-to-end data analytics project examining Zippto's night-time business perf
 
 - Night order share: approximately 16.89%.
 
-- Night contribution per order: -â‚¹21.52.
+- Night contribution per order: -₹21.52.
 
-- Day contribution per order: â‚¹97.17.
+- Day contribution per order: ₹97.17.
 
 - Free delivery increased night orders per assigned customer by 14.85%.
 
