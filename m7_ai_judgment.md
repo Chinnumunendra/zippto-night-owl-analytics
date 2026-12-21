@@ -1,8 +1,8 @@
-﻿# M7 - AI Judgment and Responsible AI
+# M7 - AI Judgment and Responsible AI
 
 
 
-## 1. Role of AI in the Project
+## 1\. Role of AI in the Project
 
 
 
@@ -21,7 +21,7 @@ AI helped with:
 
 
 
-## 2. Independent Validation
+## 2\. Independent Validation
 
 
 
@@ -41,7 +41,7 @@ The following checks were performed:
 
 
 
-## 3. Limitations and Potential AI Errors
+## 3\. Limitations and Potential AI Errors
 
 
 
@@ -63,7 +63,7 @@ These risks were addressed through independent calculations and validation.
 
 
 
-## 4. Data Privacy and Responsible AI
+## 4\. Data Privacy and Responsible AI
 
 
 
@@ -74,7 +74,7 @@ These risks were addressed through independent calculations and validation.
 
 
 
-## 5. Human Judgment and Business Decisions
+## 5\. Human Judgment and Business Decisions
 
 
 
@@ -90,7 +90,7 @@ Therefore, a targeted incentive strategy should be tested before a wider rollout
 
 
 
-## 6. Final Conclusion
+## 6\. Final Conclusion
 
 
 
@@ -100,23 +100,6 @@ AI was used as an analytical assistant throughout the project. Its outputs were 
 
 The final business recommendations are based on validated analysis rather than AI-generated conclusions alone.
 
-
-
-The following checks were performed independently:
-
-
-
-- Reconciled raw and cleaned order counts.
-
-- Verified duplicate order removal and timestamp handling.
-
-- Recalculated revenue, rider costs and contribution margins using Python.
-
-- Checked experiment group sizes and randomisation balance.
-
-- Verified statistical significance using p-values and confidence intervals.
-
-- Compared dashboard KPIs against independent Python analysis.
 
 
 
