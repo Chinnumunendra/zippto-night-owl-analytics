@@ -70,19 +70,19 @@ An end-to-end data analytics project examining Zippto's night-time business perf
 
 
 
-1\. Data cleaning and validation.
+1. Data cleaning and validation.
 
-2\. Unit economics and contribution margin.
+2. Unit economics and contribution margin.
 
-3\. Business question analysis.
+3. Business question analysis.
 
-4\. Experiment and statistical analysis.
+4. Experiment and statistical analysis.
 
-5\. Interactive dashboard.
+5. Interactive dashboard.
 
-6\. CFO business memo.
+6. CFO business memo.
 
-7\. AI judgment and responsible AI.
+7. AI judgment and responsible AI.
 
 
 
@@ -127,5 +127,6 @@ Results are based on the current working dataset and supplied cost assumptions. 
 
 
 Data Analytics Project - Zippto Night Owl
+
 
 
