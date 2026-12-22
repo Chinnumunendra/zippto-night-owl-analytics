@@ -89,6 +89,17 @@ An end-to-end data analytics project examining Zippto's night-time business perf
 ## How to Run
 
 
+pip install -r requirements.txt
+
+
+
+python -m streamlit run app_public.py
+
+ ##Public Dashboard
+
+The public dashboard uses aggregated CSV files included in this repository. The internal app.py requires original source datasets, which are not included in this public repository.
+
+
 
 Install dependencies:
 
@@ -100,18 +111,13 @@ pip install -r requirements.txt
 
 ```
 
-
-
 Launch the dashboard:
 
+python -m streamlit run app_public.py
 
+Public Dashboard
 
-```bash
-
-python -m streamlit run app.py
-
-```
-
+The public dashboard uses aggregated CSV files included in this repository. The internal app.py requires original source datasets, which are not included in this public repository.
 
 
 ## Important Note
