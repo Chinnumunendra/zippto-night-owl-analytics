@@ -91,18 +91,6 @@ Install dependencies:
 
 ```bash
 pip install -r requirements.txt
-```
-
-Launch the public dashboard:
-
-```bash
-python -m streamlit run app_public.py
-```
-
-### Public Dashboard
-
-The public dashboard uses aggregated CSV files included in this repository. The internal `app.py` requires original source datasets, which are not included in this public repository.
-
 ## Important Note
 
 
